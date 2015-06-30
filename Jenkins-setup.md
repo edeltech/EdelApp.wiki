@@ -37,6 +37,7 @@ The following set of plugins must be added:
 * [Git Plugin](https://wiki.jenkins-ci.org/display/JENKINS/Git+Plugin)
 * [cmakebuilder Plugin](https://wiki.jenkins-ci.org/display/JENKINS/cmakebuilder+Plugin)
 * [xUnit Plugin](https://wiki.jenkins-ci.org/display/JENKINS/xUnit+Plugin)
+* [Publish Over FTP](https://wiki.jenkins-ci.org/display/JENKINS/Publish+Over+FTP+Plugin)
 
 ## Jenkins Setup
 
@@ -55,6 +56,10 @@ Both fields here are used in e-mail notifications. The Jenkins URL is used to ge
 ### E-Mail notifications
 
 Setup access to the smtp server to use. Can be a local server, gmail etc.
+
+### Publish over FTP
+
+Setup the FTP servers that can be used by the various build projects. Not providing credentials here means that each project wanting to publish files will have to provide valid credentials.
 
 ## Project setup
 
@@ -92,7 +97,13 @@ Add a Publish xUnit test result report post-build action and then use the plug-i
 More details about the xUnit plugin setup for CTest can be found in this [stackoverflow entry](http://stackoverflow.com/a/21688776)
 
 ### E-Mail Notification
-Add a post-build step and select "E-Mail Notification", there you can add a white-space separated list of email addresses from people who shall be notified when something goes wrong with the build.
+Add a post-build action and select "E-Mail Notification", there you can add a white-space separated list of email addresses from people who shall be notified when something goes wrong with the build.
+
+### Upload installer to FTP
+Add a post-build action and select "Send build artifacts over FTP", there you can add a FTP Publisher, select one of the publisher you configured in Jenkins main configuration page. If needed add the corresponding credentials (username/password).
+Next step is to write the path to the files that should be uploaded. In the case of a cmake project with a build directory named "build": build/MyApp.exe
+Set the remove prefix to build, this way it won't be added to the path on the FTP.
+The remote directory can be either absolute or relative. If absolute, the credentials used must provide enough access privilege to write to the target directory. 
 
 ## The rest
 
