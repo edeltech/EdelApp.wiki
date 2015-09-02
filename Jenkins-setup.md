@@ -19,6 +19,7 @@ The machine used doesn't need to be extremely beefy unless the project is big an
 * [CMake](http://www.cmake.org/download/)
 * [Qt](http://www.qt.io/download/)
 * [Jenkins](https://jenkins-ci.org)
+* [shenzhen](https://github.com/nomad/shenzhen)
 
 Xcode can either be downloaded through the App Store or from the Apple developer site. 
 
@@ -104,6 +105,36 @@ Add a post-build action and select "Send build artifacts over FTP", there you ca
 Next step is to write the path to the files that should be uploaded. In the case of a cmake project with a build directory named "build": build/MyApp.exe
 Set the remove prefix to build, this way it won't be added to the path on the FTP.
 The remote directory can be either absolute or relative. If absolute, the credentials used must provide enough access privilege to write to the target directory. 
+
+## iOS Considerations
+
+### ipa build
+
+Command line:
+
+    /usr/bin/xcrun -sdk iphoneos PackageApplication -v "${RELEASE_BUILDDIR}/${APPLICATION_NAME}.app" -o "${BUILD_HISTORY_DIR}/${APPLICATION_NAME}.ipa" --sign "${DEVELOPER_NAME}" --embed "${PROVISONING_PROFILE}”
+
+Since Yosemite the --resource-rules parameter is deprecate and will fail the ipa build update the PackageApplication script like this:
+
+    /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin
+     % diff PackageApplication PackageApplicationFixed 
+    155,157c155,156
+    <     my @codesign_args = ("/usr/bin/codesign", "--force", "--preserve-metadata=identifier,entitlements,resource-rules",
+    <                          "--sign", $opt{sign},
+    <                          "--resource-rules=$destApp/ResourceRules.plist");
+    ---
+    >     my @codesign_args = ("/usr/bin/codesign", "--force", "--preserve-metadata=identifier,entitlements",
+    >                          "--sign", $opt{sign});
+
+## iTunes connect
+
+To send the package to iTunes connect, the current recommended way is to use shenzhen
+
+    ipa distribute:itunesconnect -i appleid --upload $PATH_TO/$SOFTWARE_NAME.ipa
+
+The first upload should be done on the command line so that you can give shenzhen your email and password and allow it to access the keychain for future upload. 
+
+Add --verbose to ensure you get a meaning full error message in case something goes wrong.
 
 ## The rest
 
