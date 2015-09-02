@@ -130,7 +130,7 @@ Since Yosemite the --resource-rules parameter is deprecate and will fail the ipa
 
 To send the package to iTunes connect, the current recommended way is to use shenzhen
 
-    ipa distribute:itunesconnect -i appleid --upload $PATH_TO/$SOFTWARE_NAME.ipa
+    ipa distribute:itunesconnect -a user@email.com -i appleid --upload $PATH_TO/$SOFTWARE_NAME.ipa
 
 The first upload should be done on the command line so that you can give shenzhen your email and password and allow it to access the keychain for future upload. 
 
