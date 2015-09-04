@@ -108,11 +108,53 @@ The remote directory can be either absolute or relative. If absolute, the creden
 
 ## iOS Considerations
 
+### Signing/Certificate
+
+This guide assume that you have installed Jenkins using the OS X prebuilt package as a user with an other username.
+
+#### Setting up a keychain for Jenkins
+
+1. Start Keychain Access and create a new Keychain for Jenkins (The password used can be stored using e.g. the Parameterised build option of the project)
+2. Copy your developer certificates to the new keychain
+3. Copy the iTunes Connect password (this will allow shenzhen to run without the need to explicitly pass the password) or it can also be stored as a parameter in the Parameterised build option
+
+The following uses the default path scanned by Jenkins:
+
+1. Copy the new keychain in /Library/Keychains
+2. Call `security list-keychains -s /Library/Keychains/<name_of_keychain>.keychain`
+
+If the default paths should not be used, the keychain handling can be moved in the project itself.
+
+#### Handling in a project
+
+If using the "default" keychain like described above adding
+
+    security unlock-keychain -p "$KEYCHAIN_PWD" "/Library/Keychains/<name_of_keychain>.keychain"
+
+before the build step is enough.
+
+Otherwise:
+
+    <Setup build>
+    #Load keychain, and unlock it
+    security list-keychain -s "/<path_to>/<name_of_keychain>.keychain"
+    security unlock-keychain -p "$KEYCHAIN_PWD" "/<path_to>/<name_of_keychain>.keychain"
+
+    <Build>
+
+    #Reset keychain
+    security list-keychain -s "<original_value>"
+
+The KEYCHAIN_PWD environment variable can be stored through the "This build is parameterized" option of Jenkins.
+
+**Note**
+There are other options like e.g. the [Keychains and Provisioning Profiles Plugin](https://wiki.jenkins-ci.org/display/JENKINS/Keychains+and+Provisioning+Profiles+Plugin) that handles that when used e.g. in conjunction of the Xcode plugin.
+
 ### ipa build
 
 Command line:
 
-    /usr/bin/xcrun -sdk iphoneos PackageApplication -v "${RELEASE_BUILDDIR}/${APPLICATION_NAME}.app" -o "${BUILD_HISTORY_DIR}/${APPLICATION_NAME}.ipa" --sign "${DEVELOPER_NAME}" --embed "${PROVISONING_PROFILE}”
+    /usr/bin/xcrun -sdk iphoneos PackageApplication -v "$RELEASE_BUILDDIR/$APPLICATION_NAME.app" -o "$IPA_OUTPUT_DIR/$APPLICATION_NAME.ipa" --sign "$SIGNING_IDENTITY" --embed "$PROVISONING_PROFILE”
 
 Since Yosemite the --resource-rules parameter is deprecate and will fail the ipa build update the PackageApplication script like this:
 
@@ -130,11 +172,17 @@ Since Yosemite the --resource-rules parameter is deprecate and will fail the ipa
 
 To send the package to iTunes connect, the current recommended way is to use shenzhen
 
-    ipa distribute:itunesconnect -a user@email.com -i appleid --upload $PATH_TO/$SOFTWARE_NAME.ipa
+    ipa distribute:itunesconnect -a $APPLE_ITUNESCONNECT_USER_ID -i $APPLE_APPLICATION_ID --upload $PATH_TO/$SOFTWARE_NAME.ipa
 
-The first upload should be done on the command line so that you can give shenzhen your email and password and allow it to access the keychain for future upload. 
+The password will be retrieved from the keychain you setup earlier. 
 
-Add --verbose to ensure you get a meaning full error message in case something goes wrong.
+The APPLE_ITUNESCONNECT_USER_ID is the Apple id used to setup iTunes Connect and the APPLE_APPLICATION_ID can be retrieved in the "About this app" dialog under "More" on the application description web page.
+
+Add --verbose to ensure a meaning full error message is returned in case something goes wrong.
+
+**IMPORTANT** It seems that shenzhen has currently a problem handling absolute file path so a relative path is mandatory. 
+
+Workaround: cd in the folder containing the ipa before uploading it.
 
 ## The rest
 
