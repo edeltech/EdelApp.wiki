@@ -115,7 +115,7 @@ This guide assume that you have installed Jenkins using the OS X prebuilt packag
 #### Setting up a keychain for Jenkins
 
 1. Start Keychain Access and create a new Keychain for Jenkins (The password used can be stored using e.g. the Parameterised build option of the project)
-2. Copy your developer certificates to the new keychain
+2. Copy your **iPhone Developer** and **iPhone Distribution** certificates to the new keychain
 3. Copy the iTunes Connect password (this will allow shenzhen to run without the need to explicitly pass the password) or it can also be stored as a parameter in the Parameterised build option
 
 The following uses the default path scanned by Jenkins:
