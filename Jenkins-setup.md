@@ -86,8 +86,15 @@ Click on Advanced and in the _Other CMake Arguments_ text box add
 ### Unit tests
 Add an Execute shell job step and enter the following shell script in the Command box:
 
+*nix:
+
     cd build
     /opt/local/bin/ctest --no-compress-output -T Test || /usr/bin/true
+
+Windows:
+
+    cd build
+    "C:\Program Files (x86)\cMake\bin\ctest.exe" --no-compress-output -T Test || verify > NUL
 
 Running ctest with the option -T Test will make CTest generate an XML output file in a sub-folder Testing inside the build folder, which can be picked up by the xUnit plug-in in a post-build action afterward. The `|| /usr/bin/true` is necessary to prevent Jenkins from aborting the build prematurely (without running the xUnit plug-in) if some tests fail.
 
